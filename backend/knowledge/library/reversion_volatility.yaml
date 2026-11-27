@@ -1,0 +1,80 @@
+# Mean-reversion and volatility techniques.
+- id: rsi_oversold_uptrend
+  name: RSI(14) below 30 in a long-term uptrend
+  category: mean_reversion
+  description: Buy oversold dips only when the stock is above its 200 EMA.
+  source: "Wilder (1978) RSI; uptrend filter is common retail practice"
+  rule: "rsi_14 < 30 and close > ema_200"
+  hold_days: 5
+
+- id: rsi_oversold_plain
+  name: RSI(14) crosses back above 30
+  category: mean_reversion
+  description: The most-quoted RSI rule on the internet, with no trend filter.
+  source: "Wilder (1978), standard RSI interpretation"
+  rule: "cross_above(rsi_14, 30)"
+  hold_days: 5
+
+- id: connors_rsi2
+  name: RSI(2) below 10 above 200 SMA
+  category: mean_reversion
+  description: Short-term pullback in a long-term uptrend; famous Connors setup.
+  source: "Connors & Alvarez, Short Term Trading Strategies That Work (2008)"
+  rule: "rsi_2 < 10 and close > sma_200"
+  hold_days: 5
+
+- id: bollinger_lower_touch_uptrend
+  name: Close below lower Bollinger Band in uptrend
+  category: mean_reversion
+  description: Two-standard-deviation dip while the long-term trend is up.
+  source: "Bollinger, Bollinger on Bollinger Bands (2001)"
+  rule: "close < bb_lower and close > ema_200"
+  hold_days: 5
+
+- id: stochastic_oversold_cross
+  name: Stochastic %K crosses above %D below 20
+  category: mean_reversion
+  description: Oversold stochastic turn.
+  source: "Lane, stochastic oscillator; standard interpretation"
+  rule: "cross_above(stoch_k, stoch_d) and stoch_k < 20"
+  hold_days: 5
+
+- id: three_down_days_uptrend
+  name: Three lower closes in an uptrend
+  category: mean_reversion
+  description: Buy after three consecutive down closes when above the 200 SMA.
+  source: "Connors & Alvarez (2008), 'buy weakness' studies"
+  rule: "falling(close, 1) and prev(ret_1d, 1) < 0 and prev(ret_1d, 2) < 0 and close > sma_200"
+  hold_days: 5
+
+- id: gap_down_reversal
+  name: Gap down of more than 2% that closes above open
+  category: mean_reversion
+  description: Gap-fill idea - a large opening gap down that buyers absorb.
+  source: "Common intraday/swing 'gap fill' folklore"
+  rule: "gap_pct < -0.02 and close > open"
+  hold_days: 3
+
+- id: bollinger_squeeze_breakout
+  name: Bollinger squeeze then close above upper band
+  category: volatility
+  description: Volatility contraction (narrowest bands in 6 months) followed by expansion upward.
+  source: "Bollinger (2001), 'The Squeeze'"
+  rule: "prev(bb_width, 1) <= prev(bb_width_min_120, 1) * 1.1 and close > bb_upper"
+  hold_days: 10
+
+- id: nr7_inside_bar_breakout
+  name: NR7 inside bar, then close above its high
+  category: volatility
+  description: Narrowest range of 7 days (inside bar) followed by an upside break.
+  source: "Crabel, Day Trading with Short Term Price Patterns (1990)"
+  rule: "prev(nr7, 1) and prev(inside_bar, 1) and close > prev(high, 1)"
+  hold_days: 5
+
+- id: low_volatility_uptrend
+  name: Low volatility in an uptrend
+  category: volatility
+  description: Calm, steadily rising stocks (low-volatility anomaly) entering when ATR% is low.
+  source: "Ang et al., The Cross-Section of Volatility and Expected Returns (2006); retail 'calm trend' idea"
+  rule: "atr_pct < 0.015 and close > ema_50 and ema_50 > ema_200 and prev(atr_pct, 1) >= 0.015"
+  hold_days: 10

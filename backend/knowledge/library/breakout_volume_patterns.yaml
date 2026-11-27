@@ -1,0 +1,113 @@
+# Breakout, volume, candlestick, calendar and market-breadth techniques.
+- id: donchian_20_breakout
+  name: 20-day high breakout (Turtle style)
+  category: breakout
+  description: Close above the highest high of the previous 20 sessions.
+  source: "Turtle Trading rules (Dennis/Eckhardt), see Faith, Way of the Turtle (2007)"
+  rule: "close > donchian_high_20"
+  hold_days: 10
+
+- id: donchian_55_breakout
+  name: 55-day high breakout (Turtle system 2)
+  category: breakout
+  description: Slower breakout system from the Turtle rules.
+  source: "Faith, Way of the Turtle (2007)"
+  rule: "close > donchian_high_55"
+  hold_days: 20
+
+- id: volume_breakout
+  name: 20-day breakout on 2x volume
+  category: breakout
+  description: Breakouts are 'confirmed' when volume is at least double its average.
+  source: "O'Neil, How to Make Money in Stocks - volume confirmation"
+  rule: "close > donchian_high_20 and vol_ratio_20 > 2"
+  hold_days: 10
+
+- id: volume_spike_up_day
+  name: Up day on 3x volume
+  category: volume
+  description: Unusual buying volume on a strong up day.
+  source: "Common 'unusual volume' scanner rule"
+  rule: "vol_ratio_20 > 3 and ret_1d > 0.02"
+  hold_days: 5
+
+- id: obv_rising_price_flat
+  name: OBV rising while price is flat
+  category: accumulation
+  description: Smart-money accumulation - volume flows in before price moves.
+  source: "Granville, New Key to Stock Market Profits (1963)"
+  rule: "obv_slope_20 > 0 and abs(ret_20d) < 0.03 and close > ema_200"
+  hold_days: 10
+
+- id: high_delivery_accumulation
+  name: High delivery % with price up (NSE)
+  category: accumulation
+  description: "Delivery percentage above its 20-day average on an up day signals genuine buying (Indian-market idea)."
+  source: "Popular Indian retail technique using NSE delivery data"
+  rule: "delivery_pct > delivery_pct_avg_20 * 1.5 and ret_1d > 0.01"
+  hold_days: 5
+  requires: [delivery_pct]
+
+- id: bullish_engulfing_uptrend
+  name: Bullish engulfing above 50 EMA
+  category: candlestick
+  description: Bullish engulfing candle while the stock is in an uptrend.
+  source: "Nison, Japanese Candlestick Charting Techniques (1991)"
+  rule: "bullish_engulfing and close > ema_50"
+  hold_days: 5
+
+- id: bullish_engulfing_after_decline
+  name: Bullish engulfing after a 5-day decline
+  category: candlestick
+  description: Textbook reversal reading - engulfing pattern after a short-term downtrend.
+  source: "Nison (1991)"
+  rule: "bullish_engulfing and prev(ret_5d, 1) < -0.03"
+  hold_days: 5
+
+- id: hammer_at_support
+  name: Hammer near 20-day low
+  category: candlestick
+  description: Hammer candle at the bottom of the recent range.
+  source: "Nison (1991)"
+  rule: "hammer and low <= donchian_low_20 * 1.01"
+  hold_days: 5
+
+- id: doji_after_decline
+  name: Doji after a decline, then up close
+  category: candlestick
+  description: Indecision after selling, confirmed by the next day's up close.
+  source: "Nison (1991)"
+  rule: "prev(doji, 1) and prev(ret_5d, 2) < -0.03 and ret_1d > 0"
+  hold_days: 5
+
+- id: turn_of_month
+  name: Turn-of-the-month effect
+  category: calendar
+  description: Buy on the last trading day of the month (returns cluster around month start).
+  source: "Ariel, A Monthly Effect in Stock Returns, Journal of Financial Economics (1987)"
+  rule: "is_month_end and close > sma_200"
+  hold_days: 4
+
+- id: monday_weakness_buy
+  name: Buy after a down Monday
+  category: calendar
+  description: Weekend effect folklore - weak Mondays reverse.
+  source: "French, Stock Returns and the Weekend Effect, JFE (1980)"
+  rule: "day_of_week == 0 and ret_1d < -0.01"
+  hold_days: 3
+
+- id: breadth_thrust
+  name: Market breadth thrust
+  category: breadth
+  description: Buy strong stocks when the share of stocks above their 200 SMA rises sharply.
+  source: "Zweig, Winning on Wall Street (1986) - breadth thrust (adapted)"
+  rule: "breadth_above_200 > 0.6 and prev(breadth_above_200, 10) < 0.4 and close > ema_50"
+  hold_days: 20
+
+- id: buy_in_market_uptrend_only
+  name: New 20-day high only when market is in uptrend
+  category: breadth
+  description: '"Trade with the market" - breakouts filtered by the market regime.'
+  source: "O'Neil CAN SLIM 'M' - market direction"
+  rule: "close > donchian_high_20 and market_uptrend"
+  hold_days: 10

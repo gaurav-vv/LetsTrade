@@ -1,0 +1,88 @@
+# Trend-following and momentum techniques. Rules are precise readings of popular ideas.
+- id: golden_cross
+  name: Golden cross (50 SMA crosses above 200 SMA)
+  category: trend
+  description: Classic long-term trend signal popularised in financial media.
+  source: "Common technical-analysis lore; e.g. Murphy, Technical Analysis of the Financial Markets (1999)"
+  rule: "cross_above(sma_50, sma_200)"
+  hold_days: 20
+
+- id: ema_20_50_cross_uptrend
+  name: EMA 20/50 cross in a 200 EMA uptrend
+  category: trend
+  description: Fresh short-term trend aligned with the long-term trend (MarketMind M1 baseline).
+  source: "Retail swing-trading practice (moving-average crossover systems)"
+  rule: "cross_above(ema_20, ema_50) and close > ema_200"
+  hold_days: 10
+
+- id: price_above_all_emas
+  name: Price above 20/50/200 EMAs, EMAs stacked
+  category: trend
+  description: "'Buy only stocks in a perfect uptrend' - EMAs stacked 20 > 50 > 200."
+  source: "Minervini, Trade Like a Stock Market Wizard (2013) - trend template (simplified)"
+  rule: "close > ema_20 and ema_20 > ema_50 and ema_50 > ema_200 and rising(ema_200, 20)"
+  hold_days: 10
+
+- id: adx_strong_trend
+  name: ADX above 25 with +DI above -DI
+  category: trend
+  description: Wilder's trend-strength filter, entering when a strong uptrend begins.
+  source: "Wilder, New Concepts in Technical Trading Systems (1978)"
+  rule: "cross_above(adx, 25) and plus_di > minus_di"
+  hold_days: 10
+
+- id: macd_bull_cross_above_zero
+  name: MACD bullish cross above zero line
+  category: momentum
+  description: MACD line crosses its signal line while both are positive.
+  source: "Appel, Technical Analysis: Power Tools for Active Investors (2005)"
+  rule: "cross_above(macd, macd_signal) and macd > 0"
+  hold_days: 10
+
+- id: macd_bull_cross_below_zero
+  name: MACD bullish cross below zero line
+  category: momentum
+  description: Early-reversal reading of the MACD cross while still below zero.
+  source: "Common retail MACD usage"
+  rule: "cross_above(macd, macd_signal) and macd < 0"
+  hold_days: 10
+
+- id: near_52w_high
+  name: Within 5% of 52-week high
+  category: momentum
+  description: Stocks near their 52-week high tend to keep going (anchoring effect).
+  source: "George & Hwang, The 52-Week High and Momentum Investing, Journal of Finance (2004)"
+  rule: "dist_52w_high > -0.05 and prev(dist_52w_high, 1) <= -0.05"
+  hold_days: 20
+
+- id: momentum_12_1
+  name: Strong 12-month momentum, positive 3-month
+  category: momentum
+  description: Cross-sectional momentum (winners keep winning), entering when it first appears.
+  source: "Jegadeesh & Titman, Returns to Buying Winners and Selling Losers, Journal of Finance (1993)"
+  rule: "ret_250d > 0.3 and ret_60d > 0 and prev(ret_250d, 1) <= 0.3"
+  hold_days: 20
+
+- id: relative_strength_leader
+  name: Relative strength vs market turns positive
+  category: momentum
+  description: Stock's 60-day return moves above the market's 60-day return in a market uptrend.
+  source: "O'Neil, How to Make Money in Stocks (CAN SLIM 'L' - leader)"
+  rule: "cross_above(rel_strength_60, 0.05) and market_uptrend"
+  hold_days: 10
+
+- id: higher_highs_lows_3
+  name: Three days of higher highs and higher lows
+  category: momentum
+  description: Short-term price structure showing steady demand.
+  source: "Dow theory price-structure idea applied to daily bars"
+  rule: "higher_high_low and prev(higher_high_low, 1) and prev(higher_high_low, 2) and close > ema_50"
+  hold_days: 5
+
+- id: pullback_to_20ema_in_uptrend
+  name: Pullback to 20 EMA in an uptrend
+  category: trend
+  description: Buy the dip to the 20 EMA when the stock is in a strong uptrend.
+  source: "Common swing-trading 'buy the pullback' setup"
+  rule: "low <= ema_20 and close > ema_20 and ema_20 > ema_50 and ema_50 > ema_200"
+  hold_days: 5
