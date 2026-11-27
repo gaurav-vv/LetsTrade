@@ -1,0 +1,21 @@
+# Market-wide event days used by the intraday radar (feature m_event_day). Add new dates as they are announced.
+# RBI = monetary policy decision day, BUDGET = Union Budget, ELECTION = Lok Sabha results day.
+date,event
+2023-12-08,RBI
+2024-02-01,BUDGET
+2024-02-08,RBI
+2024-04-05,RBI
+2024-06-04,ELECTION
+2024-06-07,RBI
+2024-07-23,BUDGET
+2024-08-08,RBI
+2024-10-09,RBI
+2024-12-06,RBI
+2025-02-01,BUDGET
+2025-02-07,RBI
+2025-04-09,RBI
+2025-06-06,RBI
+2025-08-06,RBI
+2025-10-01,RBI
+2025-12-05,RBI
+2026-02-01,BUDGET

@@ -1,0 +1,59 @@
+# MarketMind config for REAL NSE data. Fill in the files marked TODO, then:
+#   uv run marketmind validate -c configs/nse.yaml
+#   uv run marketmind train    -c configs/nse.yaml
+#   uv run marketmind replay   -c configs/nse.yaml
+#   uv run marketmind daily    -c configs/nse.yaml
+name: nse_swing
+seed: 42
+
+data:
+  # Built by: uv run marketmind nse-sync --start 2015-01-01   (free NSE archive files)
+  prices: data/nse/prices.parquet
+  corporate_actions: data/nse/corporate_actions.csv   # splits/bonuses detected from price gaps;
+                                                      # drop NSE's official CSV at data/nse/nse_corporate_actions.csv to override
+  holidays: data/nse/holidays.csv
+  benchmark: data/nse/nifty200.csv
+  benchmark_name: NIFTY 200
+  universe_file: configs/universe_nifty200.txt        # current Nifty 200 (survivorship bias: see README)
+
+# Keep the last year untouched until a strategy is frozen.
+split:
+  in_sample_end: 2021-12-31
+  out_of_sample_end: 2024-12-31
+
+strategy:
+  name: ema_trend
+  params: {fast: 20, slow: 50, trend: 200, min_momentum: 0.0}
+
+costs:            # Dhan equity delivery (dhan.co/pricing, checked Oct 2026). Verify with your contract notes.
+  broker: dhan
+  brokerage_pct: 0.0
+  stt_buy_pct: 0.001
+  stt_sell_pct: 0.001
+  exchange_txn_pct: 0.000030699
+  sebi_fee_pct: 0.000001
+  stamp_duty_buy_pct: 0.00015
+  gst_pct: 0.18
+  dp_charge_per_sell: 12.5
+
+execution:
+  slippage_bps: 10
+  block_circuit_locked: true
+  max_volume_participation: 0.02
+  min_avg_turnover: 50000000
+
+risk:
+  initial_capital: 300000                  # TODO: your trading capital
+  risk_per_trade_pct: 0.01
+  max_position_pct: 0.20
+  max_positions: 5
+  stop_atr_multiple: 2.0
+  max_hold_days: 60
+
+intelligence:
+  horizon_days: 10
+  stop_atr_multiple: 2.0
+  target_r_multiple: 2.0
+  model: auto
+  validation_months: 18
+  max_signals_per_day: 5

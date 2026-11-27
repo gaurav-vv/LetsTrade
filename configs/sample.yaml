@@ -1,0 +1,51 @@
+# MarketMind M1 baseline run on synthetic demo data.
+# Generate the data first:  uv run marketmind sample
+name: sample_ema_trend
+seed: 42
+
+data:
+  prices: data/sample/prices.csv
+  corporate_actions: data/sample/corporate_actions.csv
+  holidays: data/sample/holidays.csv
+  benchmark: data/sample/benchmark.csv
+  benchmark_name: SYNTH_INDEX
+
+# Chronological split. Everything after out_of_sample_end is the HOLDOUT and is
+# excluded until you run with --unlock-holdout (do that once, for a frozen strategy).
+split:
+  in_sample_end: 2020-12-31
+  out_of_sample_end: 2024-12-31
+
+strategy:
+  name: ema_trend
+  params: {fast: 20, slow: 50, trend: 200, min_momentum: 0.0}
+
+costs:            # Dhan equity delivery (dhan.co/pricing). Re-check against contract notes.
+  broker: dhan
+  brokerage_pct: 0.0
+  stt_buy_pct: 0.001
+  stt_sell_pct: 0.001
+  exchange_txn_pct: 0.000030699
+  sebi_fee_pct: 0.000001
+  stamp_duty_buy_pct: 0.00015
+  gst_pct: 0.18
+  dp_charge_per_sell: 12.5
+
+execution:
+  slippage_bps: 10
+  block_circuit_locked: true
+  max_volume_participation: 0.02
+  min_avg_turnover: 50000000   # Rs 5 crore/day
+
+risk:
+  initial_capital: 300000
+  risk_per_trade_pct: 0.01
+  max_position_pct: 0.20
+  max_positions: 5
+  stop_atr_multiple: 2.0
+  max_hold_days: 60
+
+baseline:
+  random_runs: 20
+  random_entry_prob: 0.02
+  random_hold_days: 15
